@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syntaxis · OIA Bible Study Helper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+TC:wght@400;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', '"Noto Serif TC"', 'serif'],
+            sans: ['"Outfit"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            paper: '#FAFAF9',
+            ink: '#18181B',
+            muted: '#52525B',
+            accent: '#9A3412',
+            accentDark: '#7C2D12',
+            accentSoft: '#FFF7ED',
+            hairline: '#E4E4E7',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-paper: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent: #9A3412;
+      --accent-dark: #7C2D12;
+      --accent-soft: #FFF7ED;
+      --hairline: #E4E4E7;
+    }
+    html, body {
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'Outfit', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .scripture-text {
+      font-family: 'Instrument Serif', 'Noto Serif TC', Georgia, serif;
+      letter-spacing: 0.005em;
+    }
+    /* Muted archival ink-wash category styles (zero neon, zero purple) */
+    .cat-inferential { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+    .cat-causal      { background: #E0F2FE; color: #075985; border-color: #7DD3FC; }
+    .cat-purpose     { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+    .cat-contrast    { background: #FFE4E6; color: #9F1239; border-color: #FDA4AF; }
+    .cat-conditional { background: #F1F5F9; color: #334155; border-color: #CBD5E1; }
+    .cat-temporal    { background: #CCFBF1; color: #115E59; border-color: #5EEAD4; }
+    .cat-imperative  { background: #FFEDD5; color: #9A3412; border-color: #FDBA74; }
+    .cat-means       { background: #ECFEFF; color: #155E75; border-color: #67E8F9; }
+    .cat-modifier    { background: #F4F4F5; color: #3F3F46; border-color: #D4D4D8; }
+    .cat-motif       { background: #FEF9C3; color: #854D0E; border-color: #FDE047; }
+
+    .hl-mark {
+      border-radius: 3px;
+      padding: 0 4px;
+      border-bottom: 1.5px solid currentColor;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .hl-mark:hover { filter: brightness(0.95); }
+
+    .clause-row {
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .clause-row-active {
+      background-color: #FFF7ED !important;
+      border-color: #9A3412 !important;
+    }
+
+    select:focus, input:focus, textarea:focus, button:focus-visible {
+      outline: 2px solid #9A3412;
+      outline-offset: 1px;
+    }
+    .toast-enter {
+      animation: toastSlide 0.22s ease-out forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP ARCHIVAL MASTHEAD -->
+  <header class="bg-white border-b border-hairline sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-baseline gap-2.5">
+        <span class="font-serif text-2xl sm:text-3xl tracking-tight text-ink leading-none">Syntaxis · OIA</span>
+        <span class="text-[11px] font-mono uppercase tracking-widest text-accent border border-accent/30 bg-accentSoft px-2 py-0.5 rounded" data-i18n="engineBadge">Clause-Logic Engine</span>
+        <span class="hidden lg:inline text-xs text-muted" data-i18n="subtitle">Deterministic Grammar-Driven OIA Bible Study Helper</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="apiStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono border border-hairline bg-paper text-muted">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+          <span id="apiStatusText">Built-in WEB</span>
+        </span>
+
+        <button id="btnOpenTaxonomy" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border border-hairline bg-white hover:bg-zinc-50 text-ink transition-colors">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 text-accent"></i>
+          <span data-i18n="taxonomyBtn">Logic Index</span>
+        </button>
+
+        <button id="btnExportMd" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border border-hairline bg-white hover:border-accent hover:text-accent text-ink transition-colors">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-accent"></i>
+          <span class="hidden sm:inline" data-i18n="exportBtn">Export OIA (.md)</span>
+        </button>
+
+        <button id="btnToggleLang" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-mono font-medium border border-hairline bg-zinc-900 text-white hover:bg-accent transition-colors">
+          <span id="langBadge">EN / 繁</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PASSAGE API FETCHER & PRESET BAR -->
+  <section class="bg-white/95 border-b border-hairline">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 space-y-2.5">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+        <!-- Structured Book / Chapter / Verse / Translation Picker -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="selBook" aria-label="Bible Book" class="h-9 px-2.5 rounded-md border border-hairline bg-paper text-xs font-medium text-ink min-w-[140px]"></select>
+
+          <div class="flex items-center gap-1">
+            <label for="inpChapter" class="text-[11px] font-mono text-muted uppercase" data-i18n="chLabel">Ch</label>
+            <input id="inpChapter" type="number" min="1" max="150" value="12" class="h-9 w-16 px-2 rounded-md border border-hairline bg-paper text-xs font-mono text-ink">
+          </div>
+
+          <div class="flex items-center gap-1">
+            <label for="inpVerses" class="text-[11px] font-mono text-muted uppercase" data-i18n="vLabel">V</label>
+            <input id="inpVerses" type="text" value="1-2" placeholder="1-2" class="h-9 w-20 px-2 rounded-md border border-hairline bg-paper text-xs font-mono text-ink">
+          </div>
+
+          <select id="selTranslation" aria-label="Bible Translation" class="h-9 px-2.5 rounded-md border border-hairline bg-paper text-xs font-mono font-medium text-ink">
+            <option value="WEB">WEB (World English)</option>
+            <option value="BSB">BSB (Berean Standard)</option>
+            <option value="KJV">KJV (King James)</option>
+            <option value="ESV">ESV (English Standard)</option>
+            <option value="CUV">CUV (繁體和合本)</option>
+          </select>
+
+          <button id="btnFetchPassage" type="button" class="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-md bg-accent hover:bg-accentDark text-white text-xs font-semibold transition-colors">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span data-i18n="fetchBtn">Fetch &amp; Analyze</span>
+          </button>
+
+          <button id="btnToggleCustom" type="button" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-md border border-hairline bg-white hover:bg-zinc-50 text-xs font-medium text-muted transition-colors">
+            <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
+            <span data-i18n="customBtn">Paste Text</span>
+          </button>
+        </div>
+
+        <!-- Quick Reference Bar -->
+        <div class="flex items-center gap-1.5 w-full xl:w-auto">
+          <div class="relative flex-1 xl:w-64">
+            <input id="quickRefInput" type="text" placeholder="e.g. Romans 8:1-4, Eph 2:8-10" class="w-full h-9 pl-3 pr-8 rounded-md border border-hairline bg-paper text-xs text-ink placeholder:text-zinc-400">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-2.5 pointer-events-none"></i>
+          </div>
+          <button id="btnQuickFetch" type="button" class="h-9 px-3 rounded-md border border-hairline bg-zinc-900 hover:bg-accent text-white text-xs font-medium transition-colors" data-i18n="goBtn">Go</button>
+        </div>
+      </div>
+
+      <!-- Preset Classic OIA Passages -->
+      <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+        <span class="text-[11px] font-mono uppercase tracking-wider text-muted mr-1" data-i18n="presetsLabel">Presets:</span>
+        <button type="button" data-preset="rom_12_1_2" class="preset-chip px-2.5 py-1 rounded-full text-[11px] font-medium border border-hairline bg-paper hover:border-accent hover:text-accent transition-colors">Rom 12:1-2</button>
+        <button type="button" data-preset="eph_2_8_10" class="preset-chip px-2.5 py-1 rounded-full text-[11px] font-medium border border-hairline bg-paper hover:border-accent hover:text-accent transition-colors">Eph 2:8-10</button>
+        <button type="button" data-preset="john_15_1_5" class="preset-chip px-2.5 py-1 rounded-full text-[11px] font-medium border border-hairline bg-paper hover:border-accent hover:text-accent transition-colors">John 15:1-5</button>
+        <button type="button" data-preset="phil_2_5_8" class="preset-chip px-2.5 py-1 rounded-full text-[11px] font-medium border border-hairline bg-paper hover:border-accent hover:text-accent transition-colors">Phil 2:5-8</button>
+        <button type="button" data-preset="col_3_1_4" class="preset-chip px-2.5 py-1 rounded-full text-[11px] font-medium border border-hairline bg-paper hover:border-accent hover:text-accent transition-colors">Col 3:1-4</button>
+        <button type="button" data-preset="1thess_5_16_18" class="preset-chip px-2.5 py-1 rounded-full text-[11px] font-medium border border-hairline bg-paper hover:border-accent hover:text-accent transition-colors">1 Thess 5:16-18</button>
+        <button type="button" data-preset="ps_23_1_4" class="preset-chip px-2.5 py-1 rounded-full text-[11px] font-medium border border-hairline bg-paper hover:border-accent hover:text-accent transition-colors">Ps 23:1-4</button>
+        <button type="button" data-preset="matt_28_18_20" class="preset-chip px-2.5 py-1 rounded-full text-[11px] font-medium border border-hairline bg-paper hover:border-accent hover:text-accent transition-colors">Matt 28:18-20</button>
+      </div>
+
+      <!-- Collapsible Custom Passage Paste Panel -->
+      <div id="customPanel" class="hidden pt-2 border-t border-hairline">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <input id="customRefInput" type="text" placeholder="Reference title (e.g. Galatians 2:20)" class="h-9 px-3 rounded-md border border-hairline bg-paper text-xs text-ink">
+          <div class="md:col-span-3 flex gap-2">
+            <textarea id="customTextArea" rows="2" placeholder="Paste any English or Traditional Chinese Bible verses here to run grammatical &amp; OIA analysis..." class="flex-1 p-2 rounded-md border border-hairline bg-paper text-xs text-ink"></textarea>
+            <button id="btnAnalyzeCustom" type="button" class="px-4 rounded-md bg-zinc-900 hover:bg-accent text-white text-xs font-semibold transition-colors shrink-0" data-i18n="analyzeCustomBtn">Analyze Text</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT COLUMN (5 cols): GRAMMATICAL CONSTRUCTION & MECHANICAL PHRASING -->
+    <section class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+      <!-- Passage Header & View Toggle -->
+      <div class="bg-white border border-hairline rounded-xl overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-hairline bg-paper/70 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 id="passageTitle" class="font-serif text-2xl text-ink leading-tight">Romans 12:1-2</h1>
+            <p id="passageSubtitle" class="text-[11px] font-mono text-muted">World English Bible · 2 verses</p>
+          </div>
+          <div class="inline-flex rounded-md border border-hairline bg-white p-0.5 text-[11px] font-medium">
+            <button id="btnViewPhrasing" type="button" class="px-2.5 py-1 rounded bg-zinc-900 text-white transition-colors" data-i18n="viewPhrasing">Clause Tree</button>
+            <button id="btnViewInline" type="button" class="px-2.5 py-1 rounded text-muted hover:text-ink transition-colors" data-i18n="viewInline">Inline Text</button>
+          </div>
+        </div>
+
+        <!-- Structural Telemetry Strip -->
+        <div id="telemetryStrip" class="px-4 py-2.5 border-b border-hairline bg-white flex flex-wrap items-center gap-2 text-[11px]"></div>
+
+        <!-- Scripture / Clause Phrasing Canvas -->
+        <div id="scriptureCanvas" class="p-4 max-h-[52vh] overflow-y-auto space-y-2"></div>
+
+        <!-- Repeated Key Motifs Footer -->
+        <div class="px-4 py-2.5 border-t border-hairline bg-paper/60">
+          <div class="flex items-center flex-wrap gap-1.5" id="motifBar"></div>
+        </div>
+      </div>
+
+      <!-- Logical Flow Arc Diagram (Clause-to-Clause Summary) -->
+      <div class="bg-white border border-hairline rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-mono uppercase tracking-wider text-muted font-semibold flex items-center gap-1.5">
+            <i data-lucide="git-branch" class="w-3.5 h-3.5 text-accent"></i>
+            <span data-i18n="flowTitle">Clause-to-Clause Logical Flow</span>
+          </h2>
+          <span class="text-[11px] text-muted" data-i18n="clickFilterHint">Click any clause to filter</span>
+        </div>
+        <div id="logicalFlowMap" class="space-y-1.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (7 cols): PAIRED OBSERVATION -> INTERPRETATION -> APPLICATION ENGINE -->
+    <section class="lg:col-span-7 space-y-4">
+      <!-- OIA Filter & Progress Header -->
+      <div class="bg-white border border-hairline rounded-xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="tabAll" type="button" class="oia-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-zinc-900 text-white transition-colors" data-step="all" data-i18n="tabAll">All O → I Pairs</button>
+            <button id="tabO" type="button" class="oia-tab px-3 py-1.5 rounded-md text-xs font-medium border border-hairline bg-paper text-muted hover:text-ink transition-colors" data-step="O" data-i18n="tabO">O · Observation</button>
+            <button id="tabI" type="button" class="oia-tab px-3 py-1.5 rounded-md text-xs font-medium border border-hairline bg-paper text-muted hover:text-ink transition-colors" data-step="I" data-i18n="tabI">I · Interpretation</button>
+            <button id="tabA" type="button" class="oia-tab px-3 py-1.5 rounded-md text-xs font-medium border border-hairline bg-paper text-muted hover:text-ink transition-colors" data-step="A" data-i18n="tabA">A · Application</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnClearSelection" type="button" class="hidden text-[11px] font-mono text-accent hover:underline" data-i18n="clearFilter">Clear filter</button>
+            <div class="text-[11px] font-mono text-muted">
+              <span data-i18n="progressLabel">Notes</span>: <strong id="progressCount" class="text-ink">0/0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thin Archival Progress Bar -->
+        <div class="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-accent transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Active Filter Notice -->
+        <div id="activeFilterBanner" class="hidden px-3 py-1.5 rounded-md bg-accentSoft border border-accent/25 text-xs text-accentDark flex items-center justify-between">
+          <span id="activeFilterText"></span>
+        </div>
+      </div>
+
+      <!-- Dynamic Paired O -> I Question Cards -->
+      <div id="oiaCardsContainer" class="space-y-4"></div>
+
+      <!-- Application (A) Synthesis Card -->
+      <div id="applicationContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- GRAMMATICAL & LOGICAL TAXONOMY MODAL -->
+  <div id="modalTaxonomy" class="hidden fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white border border-hairline rounded-xl max-w-3xl w-full max-h-[84vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-hairline flex items-center justify-between bg-paper">
+        <div>
+          <h2 class="font-serif text-2xl text-ink" data-i18n="modalTitle">Grammatical &amp; Logical Structure Index</h2>
+          <p class="text-xs text-muted" data-i18n="modalSub">How Syntaxis · OIA maps textual connectors and moods to Observation &amp; Interpretation</p>
+        </div>
+        <button id="btnCloseTaxonomy" type="button" class="p-1.5 rounded-md hover:bg-zinc-200 text-muted hover:text-ink transition-colors" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="taxonomyModalBody" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED BUILT-IN PRESET PASSAGES (World English Bible, Public Domain)
+    // =========================================================================
+    const PRESET_PASSAGES = {"rom_12_1_2": {"reference": "Romans 12:1-2", "verses": [{"verse": 1, "text": "Therefore I urge you, brothers, by the mercies of God, to present your bodies a living sacrifice, holy, acceptable to God, which is your spiritual service."}, {"verse": 2, "text": "Don’t be conformed to this world, but be transformed by the renewing of your mind, so that you may prove what is the good, well-pleasing, and perfect will of God."}]}, "eph_2_8_10": {"reference": "Ephesians 2:8-10", "verses": [{"verse": 8, "text": "for by grace you have been saved through faith, and that not of yourselves; it is the gift of God,"}, {"verse": 9, "text": "not of works, that no one would boast."}, {"verse": 10, "text": "For we are his workmanship, created in Christ Jesus for good works, which God prepared before that we would walk in them."}]}, "john_15_1_5": {"reference": "John 15:1-5", "verses": [{"verse": 1, "text": "“I am the true vine, and my Father is the farmer."}, {"verse": 2, "text": "Every branch in me that doesn’t bear fruit, he takes away. Every branch that bears fruit, he prunes, that it may bear more fruit."}, {"verse": 3, "text": "You are already pruned clean because of the word which I have spoken to you."}, {"verse": 4, "text": "Remain in me, and I in you. As the branch can’t bear fruit by itself, unless it remains in the vine, so neither can you, unless you remain in me."}, {"verse": 5, "text": "I am the vine. You are the branches. He who remains in me, and I in him, the same bears much fruit, for apart from me you can do nothing."}]}, "phil_2_5_8": {"reference": "Philippians 2:5-8", "verses": [{"verse": 5, "text": "Have this in your mind, which was also in Christ Jesus,"}, {"verse": 6, "text": "who, existing in the form of God, didn’t consider equality with God a thing to be grasped,"}, {"verse": 7, "text": "but emptied himself, taking the form of a servant, being made in the likeness of men."}, {"verse": 8, "text": "And being found in human form, he humbled himself, becoming obedient to death, yes, the death of the cross."}]}, "col_3_1_4": {"reference": "Colossians 3:1-4", "verses": [{"verse": 1, "text": "If then you were raised together with Christ, seek the things that are above, where Christ is, seated on the right hand of God."}, {"verse": 2, "text": "Set your mind on the things that are above, not on the things that are on the earth."}, {"verse": 3, "text": "For you died, and your life is hidden with Christ in God."}, {"verse": 4, "text": "When Christ, our life, is revealed, then you will also be revealed with him in glory."}]}, "1thess_5_16_18": {"reference": "1 Thessalonians 5:16-18", "verses": [{"verse": 16, "text": "Rejoice always."}, {"verse": 17, "text": "Pray without ceasing."}, {"verse": 18, "text": "In everything give thanks, for this is the will of God in Christ Jesus toward you."}]}, "ps_23_1_4": {"reference": "Psalms 23:1-4", "verses": [{"verse": 1, "text": "Yahweh is my shepherd: I shall lack nothing."}, {"verse": 2, "text": "He makes me lie down in green pastures. He leads me beside still waters."}, {"verse": 3, "text": "He restores my soul. He guides me in the paths of righteousness for his name’s sake."}, {"verse": 4, "text": "Even though I walk through the valley of the shadow of death, I will fear no evil, for you are with me. Your rod and your staff, they comfort me."}]}, "matt_28_18_20": {"reference": "Matthew 28:18-20", "verses": [{"verse": 18, "text": "Jesus came to them and spoke to them, saying, “All authority has been given to me in heaven and on earth."}, {"verse": 19, "text": "Go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit,"}, {"verse": 20, "text": "teaching them to observe all things that I commanded you. Behold, I am with you always, even to the end of the age.” Amen."}]}};
+
+    const PRESET_META = {
+      rom_12_1_2: { bookId: 45, chapter: 12, range: '1-2' },
+      eph_2_8_10: { bookId: 49, chapter: 2, range: '8-10' },
+      john_15_1_5: { bookId: 43, chapter: 15, range: '1-5' },
+      phil_2_5_8: { bookId: 50, chapter: 2, range: '5-8' },
+      col_3_1_4: { bookId: 51, chapter: 3, range: '1-4' },
+      '1thess_5_16_18': { bookId: 52, chapter: 5, range: '16-18' },
+      ps_23_1_4: { bookId: 19, chapter: 23, range: '1-4' },
+      matt_28_18_20: { bookId: 40, chapter: 28, range: '18-20' }
+    };
+
+    // All 66 Canon Books (bolls.life book IDs 1..66)
+    const BIBLE_BOOKS = [
+      [1,'Genesis','創世記',['gen','ge','gn']],[2,'Exodus','出埃及記',['exo','ex']],[3,'Leviticus','利未記',['lev','lv']],
+      [4,'Numbers','民數記',['num','nu','nm']],[5,'Deuteronomy','申命記',['deut','dt','de']],[6,'Joshua','約書亞記',['josh','jos']],
+      [7,'Judges','士師記',['judg','jdg']],[8,'Ruth','路得記',['ruth','ru']],[9,'1 Samuel','撒母耳記上',['1sam','1sa']],
+      [10,'2 Samuel','撒母耳記下',['2sam','2sa']],[11,'1 Kings','列王紀上',['1kgs','1ki']],[12,'2 Kings','列王紀下',['2kgs','2ki']],
+      [13,'1 Chronicles','歷代志上',['1chr','1ch']],[14,'2 Chronicles','歷代志下',['2chr','2ch']],[15,'Ezra','以斯拉記',['ezr']],
+      [16,'Nehemiah','尼希米記',['neh','ne']],[17,'Esther','以斯帖記',['est','es']],[18,'Job','約伯記',['job','jb']],
+      [19,'Psalms','詩篇',['ps','psa','psalm']],[20,'Proverbs','箴言',['prov','pr','pro']],[21,'Ecclesiastes','傳道書',['eccl','ecc']],
+      [22,'Song of Solomon','雅歌',['song','sos','sg']],[23,'Isaiah','以賽亞書',['isa','is']],[24,'Jeremiah','耶利米書',['jer','je']],
+      [25,'Lamentations','耶利米哀歌',['lam','la']],[26,'Ezekiel','以西結書',['ezek','eze']],[27,'Daniel','但以理書',['dan','da']],
+      [28,'Hosea','何西阿書',['hos','ho']],[29,'Joel','約珥書',['joel','jl']],[30,'Amos','阿摩司書',['amos','am']],
+      [31,'Obadiah','俄巴底亞書',['obad','ob']],[32,'Jonah','約拿書',['jon','jnh']],[33,'Micah','彌迦書',['mic','mi']],
+      [34,'Nahum','那鴻書',['nah','na']],[35,'Habakkuk','哈巴谷書',['hab']],[36,'Zephaniah','西番雅書',['zeph','zep']],
+      [37,'Haggai','哈該書',['hag']],[38,'Zechariah','撒迦利亞書',['zech','zec']],[39,'Malachi','瑪拉基書',['mal']],
+      [40,'Matthew','馬太福音',['matt','mt','mat']],[41,'Mark','馬可福音',['mk','mrk']],[42,'Luke','路加福音',['lk','luk']],
+      [43,'John','約翰福音',['jn','jhn','joh']],[44,'Acts','使徒行傳',['act','ac']],[45,'Romans','羅馬書',['rom','ro','rm']],
+      [46,'1 Corinthians','哥林多前書',['1cor','1co']],[47,'2 Corinthians','哥林多後書',['2cor','2co']],[48,'Galatians','加拉太書',['gal','ga']],
+      [49,'Ephesians','以弗所書',['eph']],[50,'Philippians','腓立比書',['phil','php']],[51,'Colossians','歌羅西書',['col']],
+      [52,'1 Thessalonians','帖撒羅尼迦前書',['1thess','1th','1thes']],[53,'2 Thessalonians','帖撒羅尼迦後書',['2thess','2th','2thes']],
+      [54,'1 Timothy','提摩太前書',['1tim','1ti']],[55,'2 Timothy','提摩太後書',['2tim','2ti']],[56,'Titus','提多書',['tit']],
+      [57,'Philemon','腓利門書',['phlm','phm']],[58,'Hebrews','希伯來書',['heb']],[59,'James','雅各書',['jas','jam']],
+      [60,'1 Peter','彼得前書',['1pet','1pe']],[61,'2 Peter','彼得後書',['2pet','2pe']],[62,'1 John','約翰一書',['1jn','1jo']],
+      [63,'2 John','約翰二書',['2jn','2jo']],[64,'3 John','約翰三書',['3jn','3jo']],[65,'Jude','猶大書',['jud']],
+      [66,'Revelation','啟示錄',['rev','re']]
+    ];
+
+    // =========================================================================
+    // 2. BILINGUAL UI DICTIONARY (EN / 繁體中文)
+    // =========================================================================
+    const I18N = {
+      en: {
+        engineBadge: 'Clause-Logic Engine',
+        subtitle: 'Deterministic Grammar-Driven OIA Bible Study Helper',
+        taxonomyBtn: 'Logic Index',
+        exportBtn: 'Export OIA (.md)',
+        chLabel: 'Ch',
+        vLabel: 'V',
+        fetchBtn: 'Fetch & Analyze',
+        customBtn: 'Paste Text',
+        goBtn: 'Go',
+        presetsLabel: 'Presets:',
+        analyzeCustomBtn: 'Analyze Text',
+        viewPhrasing: 'Clause Tree',
+        viewInline: 'Inline Text',
+        flowTitle: 'Clause-to-Clause Logical Flow',
+        clickFilterHint: 'Click any clause to filter',
+        tabAll: 'All O → I Pairs',
+        tabO: 'O · Observation',
+        tabI: 'I · Interpretation',
+        tabA: 'A · Application',
+        clearFilter: 'Clear filter',
+        progressLabel: 'Notes',
+        modalTitle: 'Grammatical & Logical Structure Index',
+        modalSub: 'How Syntaxis · OIA maps textual connectors and moods to Observation & Interpretation',
+        obsLabel: 'Observation · Logical Structure',
+        intLabel: 'Interpretation · On Behalf of This Observation',
+        clueShow: 'Show Grammatical Clue',
+        clueHide: 'Hide Grammatical Clue',
+        obsPlaceholder: 'Write what you observe in the exact wording and clause link...',
+        intPlaceholder: 'Explain why the author structured it this way and what it means...',
+        appTitle: 'A · Application Synthesis (Indicative → Imperative)',
+        appSub: 'Grounded in the passage\'s observed grammatical flow rather than detached moralism.',
+        appPlaceholder: 'Write a concrete response anchored in what God has done in this passage...',
+        clausesStat: 'Clauses',
+        hingesStat: 'Logical Hinges',
+        impStat: 'Imperatives',
+        indStat: 'Indicatives',
+        motifsLabel: 'Repeated Motifs:',
+        noMotifs: 'No repeated content words in this short span.',
+        filterClauseMsg: 'Filtered to Clause',
+        filterCatMsg: 'Filtered to Construction',
+        emptyFilter: 'No O → I pairs match this filter. Click "Clear filter" to view all.'
+      },
+      zh: {
+        engineBadge: '子句邏輯引擎',
+        subtitle: '零點數文法結構驅動 OIA 歸納式研經助手',
+        taxonomyBtn: '邏輯索引',
+        exportBtn: '匯出 OIA (.md)',
+        chLabel: '章',
+        vLabel: '節',
+        fetchBtn: '擷取並分析',
+        customBtn: '貼上經文',
+        goBtn: '前往',
+        presetsLabel: '精選經文：',
+        analyzeCustomBtn: '分析經文',
+        viewPhrasing: '子句層次樹',
+        viewInline: '行內標註',
+        flowTitle: '子句邏輯推進脈絡',
+        clickFilterHint: '點擊子句以篩選問題',
+        tabAll: '全部 O → I 對應',
+        tabO: 'O · 觀察',
+        tabI: 'I · 解釋',
+        tabA: 'A · 應用',
+        clearFilter: '清除篩選',
+        progressLabel: '研經筆記',
+        modalTitle: '文法與邏輯關係索引',
+        modalSub: 'Syntaxis · OIA 如何從連接詞、語氣與結構推導觀察與解釋問題',
+        obsLabel: '觀察 (O) · 字句邏輯結構',
+        intLabel: '解釋 (I) · 承接上述觀察的意義探問',
+        clueShow: '顯示文法線索',
+        clueHide: '隱藏文法線索',
+        obsPlaceholder: '記錄你從字詞、連接詞與子句順序中所觀察到的結構事實...',
+        intPlaceholder: '根據上述觀察，思考作者為何如此安排語句與其神學意涵...',
+        appTitle: 'A · 應用整合（陳述先於命令）',
+        appSub: '將回應建立在經文所揭示的神之作為（陳述句）之上，而非脫離福音的道德主義。',
+        appPlaceholder: '寫下一個具體回應：因著經文中神的作為，我今日當如何活出...',
+        clausesStat: '子句數',
+        hingesStat: '邏輯轉折',
+        impStat: '命令／勸勉',
+        indStat: '陳述事實',
+        motifsLabel: '重複關鍵詞：',
+        noMotifs: '此短段中無重複出現的實詞。',
+        filterClauseMsg: '已篩選子句',
+        filterCatMsg: '已篩選文法類型',
+        emptyFilter: '目前篩選條件下沒有對應的 O → I 問題，請點擊「清除篩選」。'
+      }
+    };
+
+    // =========================================================================
+    // 3. GRAMMATICAL & LOGICAL TAXONOMY (Inspired by SYNTAXIS)
+    // =========================================================================
+    const LOGIC_TAXONOMY = [
+      {
+        id: 'inferential',
+        en: 'Inferential Hinge',
+        zh: '推論／結論轉折',
+        greek: 'οὖν / διό / ἄρα',
+        css: 'cat-inferential',
+        descEn: 'Draws a logical consequence or ethical appeal from preceding theological truths.',
+        descZh: '從前文的神學事實推導出必然結論或倫理呼籲（常是陳述句轉命令句的樞紐）。'
+      },
+      {
+        id: 'causal',
+        en: 'Causal / Ground',
+        zh: '原因／根據子句',
+        greek: 'γάρ / ὅτι / διότι',
+        css: 'cat-causal',
+        descEn: 'Supplies the reason, proof, or theological foundation supporting a statement or command.',
+        descZh: '提供支持前文宣告或命令的理由、證據或神學根基。'
+      },
+      {
+        id: 'purpose',
+        en: 'Purpose / Result',
+        zh: '目的／結果子句',
+        greek: 'ἵνα / ὥστε / εἰς τό',
+        css: 'cat-purpose',
+        descEn: 'Reveals the intended goal, teleological aim, or inevitable outcome of an action.',
+        descZh: '指出一個行動背後的終極目標、意圖或必然帶出的結果。'
+      },
+      {
+        id: 'contrast',
+        en: 'Contrast / Antithesis',
+        zh: '對比／轉折結構',
+        greek: 'ἀλλά / δέ / οὐ...ἀλλά',
+        css: 'cat-contrast',
+        descEn: 'Sets two realities, behaviors, or realms in sharp opposition to clarify boundaries.',
+        descZh: '將兩種狀態、行為或價值觀並置對照，以鮮明界定是非與方向。'
+      },
+      {
+        id: 'conditional',
+        en: 'Conditional (If → Then)',
+        zh: '條件子句（若…則）',
+        greek: 'εἰ / ἐάν',
+        css: 'cat-conditional',
+        descEn: 'Links a premise/condition (protasis) to its guaranteed or contingent consequence (apodosis).',
+        descZh: '將前提條件（前件）與其帶出的結果或責任（後件）緊密連結。'
+      },
+      {
+        id: 'temporal',
+        en: 'Temporal / Sequence',
+        zh: '時間／先後脈絡',
+        greek: 'ὅτε / ἕως / νῦν',
+        css: 'cat-temporal',
+        descEn: 'Anchors events in time, sequence, duration, or redemptive-historical "now / not yet".',
+        descZh: '標示事件的時間點、持續狀態或救贖歷史中「已然／未然」的轉折。'
+      },
+      {
+        id: 'imperative',
+        en: 'Imperative / Exhortation',
+        zh: '命令／勸勉語氣',
+        greek: 'Imperative / Hortatory Subj.',
+        css: 'cat-imperative',
+        descEn: 'Direct command, prohibition, or apostolic appeal calling for active response.',
+        descZh: '直接命令、禁止或使徒性勸勉，呼召讀者作出具體回應。'
+      },
+      {
+        id: 'means',
+        en: 'Means / Sphere / Agency',
+        zh: '途徑／範疇／憑藉',
+        greek: 'ἐν / διά / κατά / ὑπέρ',
+        css: 'cat-means',
+        descEn: 'Prepositional phrases specifying how, through whom, or in what sphere an action occurs.',
+        descZh: '介詞片語指明行動所憑藉的工具、代理人、標準或屬靈範疇。'
+      },
+      {
+        id: 'modifier',
+        en: 'Relative / Participial Expansion',
+        zh: '關係／分詞修飾擴展',
+        greek: 'ὅς / Participle',
+        css: 'cat-modifier',
+        descEn: 'Subordinate clauses or participles defining a person, manner, or attendant circumstance.',
+        descZh: '以關係子句或分詞進一步界定人物身分、方式或伴隨狀態。'
+      },
+      {
+        id: 'motif',
+        en: 'Lexical Repetition / Motif',
+        zh: '關鍵詞重複／母題',
+        greek: 'Lexical Cohesion',
+        css: 'cat-motif',
+        descEn: 'Repeated nouns, verbs, or pronouns signaling the author\'s central thematic thread.',
+        descZh: '重複出現的核心詞彙或人稱代名詞轉換，揭示段落的主題焦點。'
+      }
+    ];
+    const TAX_BY_ID = Object.fromEntries(LOGIC_TAXONOMY.map(t => [t.id, t]));
+
+    // =========================================================================
+    // 4. DETERMINISTIC GRAMMATICAL CONSTRUCTION & CLAUSE ENGINE
+    // =========================================================================
+    const STOP_WORDS = new Set([
+      'the','and','of','to','in','that','is','for','it','as','with','be','by','on','are','this','from',
+      'or','at','an','have','has','had','not','but','they','them','their','we','us','our','you','your',
+      'he','him','his','she','her','i','me','my','who','which','what','was','were','will','shall','may',
+      'can','do','does','did','so','if','when','then','all','no','nor','into','out','up','down','about',
+      'than','more','one','also','there','here','now','even','just','only','very','don','t','s','ll','ve',
+      'shall','unto','ye','thee','thou','thy','hath','doth','therefore','because','since','though','yet'
+    ]);
+
+    const IMPERATIVE_STARTERS_EN = [
+      'do not', 'don’t', "don't", 'be ', 'let us', 'let ', 'present ', 'offer ', 'rejoice', 'pray',
+      'give thanks', 'seek ', 'set your', 'go ', 'make disciples', 'baptize', 'teach', 'remain', 'abide',
+      'have this', 'love ', 'walk ', 'stand ', 'put on', 'put off', 'keep ', 'remember', 'consider',
+      'trust ', 'look ', 'listen', 'hear ', 'come ', 'follow ', 'submit ', 'resist ', 'draw near',
+      'encourage', 'build up', 'forgive', 'bear with', 'speak ', 'guard ', 'flee ', 'pursue ', 'fight '
+    ];
+
+    const IMPERATIVE_CUES_ZH = ['不可','不要','要','當','應當','勸你們','你們要','總要','務要','應要'];
+
+    function isChineseText(str) {
+      return /[\u4e00-\u9fff]/.test(str);
+    }
+
+    function cleanHtmlTags(str) {
+      return (str || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    // Segment verses into logical clauses with indentation depth
+    function segmentClauses(verses) {
+      const clauses = [];
+      let cIdx = 1;
+      const zhMode = verses.some(v => isChineseText(v.text));
+
+      for (const v of verses) {
+        const clean = cleanHtmlTags(v.text);
+        let rawSegments = [];
+
+        if (zhMode) {
+          // Split Chinese at punctuation (。；！？，：) while keeping meaningful phrases
+          const parts = clean.split(/(?<=[。；！？：，])/).map(s => s.trim()).filter(Boolean);
+          // Merge ultra-short fragments (<4 chars) with next
+          for (let i = 0; i < parts.length; i++) {
+            if (parts[i].length <= 3 && i + 1 < parts.length) {
+              parts[i + 1] = parts[i] + parts[i + 1];
+            } else {
+              rawSegments.push(parts[i]);
+            }
+          }
+        } else {
+          // Split English at sentence boundaries & major clause hinges
+          const sentences = clean.split(/(?<=[.!?;:])\s+/).filter(Boolean);
+          for (const sent of sentences) {
+            // Split on major clause connectors preceded by comma or mid-sentence subordinator
+            const subSplit = sent.split(/,\s+(?=(?:but|yet|for|so that|in order that|that\s+(?:you|we|he|they|I)|because|since|although|though|if|unless|when|while|until|who|which|whom|and\s+(?:not|be|do|let|you|he|we|they|I|teaching|baptizing|making))\b)/i);
+            for (const seg of subSplit) {
+              // Also split " so that " or " in order that " even without comma
+              const deepSplit = seg.split(/\s+(?=(?:so that|in order that|because)\b)/i);
+              for (const d of deepSplit) {
+                const t = d.trim();
+                if (t) rawSegments.push(t);
+              }
+            }
+          }
+        }
+
+        for (const seg of rawSegments) {
+          const analysis = analyzeClause(seg, zhMode);
+          clauses.push({
+            id: `C${cIdx}`,
+            index: cIdx,
+            verse: v.verse,
+            text: seg,
+            zhMode,
+            ...analysis
+          });
+          cIdx++;
+        }
+      }
+      return clauses;
+    }
+
+    function analyzeClause(text, zhMode) {
+      const lower = text.toLowerCase().replace(/[’‘]/g, "'");
+      const tags = [];
+      const triggers = []; // { cat, phrase }
+      let depth = 0;
+      let mood = 'indicative';
+
+      const addTag = (cat, phrase) => {
+        if (!tags.includes(cat)) tags.push(cat);
+        if (phrase && !triggers.some(tr => tr.cat === cat && tr.phrase.toLowerCase() === phrase.toLowerCase())) {
+          triggers.push({ cat, phrase });
+        }
+      };
+
+      if (zhMode) {
+        const checkZh = (cat, patterns, subDepth = 0) => {
+          for (const p of patterns) {
+            if (text.includes(p)) {
+              addTag(cat, p);
+              if (subDepth > depth) depth = subDepth;
+              return true;
+            }
+          }
+          return false;
+        };
+        checkZh('inferential', ['所以', '因此', '故此', '這樣看來'], 0);
+        checkZh('causal', ['因為', '因著', '既'], 1);
+        checkZh('purpose', ['為要', '好叫', '免得', '叫你們', '使你們', '以致'], 1);
+        checkZh('contrast', ['然而', '但是', '但', '卻', '乃是', '不是', '雖然', '反倒'], 1);
+        checkZh('conditional', ['如果', '倘若', '若是', '若', '除非'], 1);
+        checkZh('temporal', ['當', '的時候', '直到', '如今', '以後', '以前', '常常', '永遠'], 1);
+        checkZh('means', ['藉著', '靠著', '憑著', '照著', '在基督裡', '在主裡', '在我裡面', '以神'], 1);
+        if (IMPERATIVE_CUES_ZH.some(c => text.includes(c))) {
+          const hit = IMPERATIVE_CUES_ZH.find(c => text.includes(c));
+          addTag('imperative', hit);
+          mood = 'imperative';
+        }
+      } else {
+        // 1. Inferential
+        const infMatch = lower.match(/\b(therefore|so then|consequently|for this reason|thus|hence|wherefore)\b/);
+        if (infMatch) addTag('inferential', infMatch[1]);
+
+        // 2. Causal
+        const cauMatch = lower.match(/(?:^|\b)(because|since|seeing that)\b|\bfor\s+(?:by|in|he|she|it|we|they|you|i|god|the|this|all|whoever|everyone|no|not)\b/);
+        if (cauMatch) {
+          addTag('causal', cauMatch[1] || 'for');
+          if (/^(because|since|for\b)/.test(lower)) depth = Math.max(depth, 1);
+        }
+
+        // 3. Purpose / Result
+        const purpMatch = lower.match(/\b(so that|in order that|lest)\b|\bthat\s+(?:you|we|he|they|i|everyone|no one|all)\s+(?:may|might|should|would|will not|shall)\b|\bto\s+(?:present|offer|prove|discern|test|walk|be|do|know|glorify|save|bear|bring|make)\b/);
+        if (purpMatch) {
+          addTag('purpose', purpMatch[1] || purpMatch[0].split(' ').slice(0, 3).join(' '));
+          if (/^(so that|in order that|that\b|lest\b|to\s+)/.test(lower)) depth = Math.max(depth, 1);
+        }
+
+        // 4. Contrast / Adversative
+        const contMatch = lower.match(/\b(but|yet|however|rather|instead|although|though|even though|whereas)\b|\bnot\s+[\w\s,'-]{1,35}\bbut\b/);
+        if (contMatch) {
+          addTag('contrast', contMatch[1] || 'not ... but');
+          if (/^(but|yet|although|though|whereas)\b/.test(lower)) depth = Math.max(depth, 1);
+        }
+
+        // 5. Conditional
+        const condMatch = lower.match(/\b(if|unless|even if|provided that)\b/);
+        if (condMatch) {
+          addTag('conditional', condMatch[1]);
+          depth = Math.max(depth, 1);
+        }
+
+        // 6. Temporal / Sequence
+        const tempMatch = lower.match(/\b(when|while|after|before|until|as soon as|always|forever|now)\b/);
+        if (tempMatch) {
+          addTag('temporal', tempMatch[1]);
+          if (/^(when|while|after|before|until)\b/.test(lower)) depth = Math.max(depth, 1);
+        }
+
+        // 7. Imperative / Exhortation
+        const strippedLead = lower.replace(/^(therefore|so then|and|but|then|for)\s+/, '');
+        const impHit = IMPERATIVE_STARTERS_EN.find(s => strippedLead.startsWith(s));
+        const exhortHit = lower.match(/\b(i urge you|i appeal to you|i beseech you|let us|must|ought to|should)\b/);
+        if (impHit || exhortHit) {
+          addTag('imperative', exhortHit ? exhortHit[1] : impHit.trim());
+          mood = 'imperative';
+        }
+
+        // 8. Prepositional Means / Sphere / Agency
+        const prepMatch = lower.match(/\b(by the|by grace|by faith|through faith|through him|through christ|through the|in christ|in him|in me|in the lord|in spirit|according to|on behalf of|for the sake of|with the|into the)\b/);
+        if (prepMatch) {
+          addTag('means', prepMatch[1]);
+        }
+
+        // 9. Relative / Participial Expansion
+        const relMatch = lower.match(/^(who|which|whom|whose|where|teaching|baptizing|making|being|having|taking|becoming|emptying|humbling|walking|living)\b|\b(which is|who is|who was|who has|being in|taking the form|becoming obedient)\b/);
+        if (relMatch) {
+          addTag('modifier', relMatch[1] || relMatch[2]);
+          if (/^(who|which|whom|whose|teaching|baptizing|being|having|taking|becoming)\b/.test(lower)) depth = Math.max(depth, 2);
+        }
+      }
+
+      const primaryCat = tags[0] || (mood === 'imperative' ? 'imperative' : null);
+      return { tags, triggers, depth, mood, primaryCat };
+    }
+
+    // Extract top repeated content terms
+    function extractMotifs(verses) {
+      const full = verses.map(v => cleanHtmlTags(v.text)).join(' ');
+      if (isChineseText(full)) {
+        // Simple 2-char Chinese bigram frequency for meaningful motifs
+        const stripped = full.replace(/[^\u4e00-\u9fff]/g, '');
+        const counts = {};
+        const zhStop = new Set(['你們','我們','他們','這是','乃是','所以','因為','如果','就是','不是','的是','我的','你的','他的','神的']);
+        for (let i = 0; i < stripped.length - 1; i++) {
+          const bg = stripped.slice(i, i + 2);
+          if (!zhStop.has(bg)) counts[bg] = (counts[bg] || 0) + 1;
+        }
+        return Object.entries(counts).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([word, count]) => ({ word, count }));
+      }
+      const words = full.toLowerCase().replace(/[’‘]/g, "'").match(/[a-z']{3,}/g) || [];
+      const counts = {};
+      for (const w of words) {
+        const clean = w.replace(/^'+|'+$/g, '');
+        if (clean.length < 3 || STOP_WORDS.has(clean)) continue;
+        counts[clean] = (counts[clean] || 0) + 1;
+      }
+      return Object.entries(counts)
+        .filter(([, n]) => n >= 2)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 7)
+        .map(([word, count]) => ({ word, count }));
+    }
+
+    // =========================================================================
+    // 5. PAIRED OBSERVATION -> INTERPRETATION -> APPLICATION GENERATOR
+    // =========================================================================
+    function trimExcerpt(str, maxLen = 68) {
+      if (!str || str.length <= maxLen) return str || '';
+      const cut = str.slice(0, maxLen);
+      const lastSpace = cut.lastIndexOf(' ');
+      return (lastSpace > maxLen * 0.55 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s]+$/, '') + '…';
+    }
+
+    function generateOIAPairs(clauses, motifs, reference) {
+      const pairs = [];
+      let pNum = 1;
+
+      const makePair = (cat, clauseIds, verse, trigger, excerpt, enObj, zhObj) => {
+        pairs.push({
+          id: `P${pNum}`,
+          num: pNum,
+          cat,
+          clauseIds,
+          verse,
+          trigger,
+          excerpt,
+          en: enObj,
+          zh: zhObj
+        });
+        pNum++;
+      };
+
+      // A. Clause-by-clause grammatical construction pairs
+      for (let i = 0; i < clauses.length; i++) {
+        const c = clauses[i];
+        const prev = i > 0 ? clauses[i - 1] : null;
+        const next = i + 1 < clauses.length ? clauses[i + 1] : null;
+
+        for (const tr of c.triggers) {
+          const cat = tr.cat;
+          const phrase = tr.phrase;
+          const linkedIds = [c.id];
+          if (prev && ['inferential','causal','purpose','contrast','modifier'].includes(cat)) linkedIds.unshift(prev.id);
+          if (next && ['conditional','temporal'].includes(cat)) linkedIds.push(next.id);
+
+          if (cat === 'inferential') {
+            makePair(cat, linkedIds, c.verse, phrase, c.text, {
+              o: `Trace the inferential connector "${phrase}" in ${c.id} (v.${c.verse}). What preceding truth or argument does it look back to, and what specific appeal or conclusion does it immediately introduce?`,
+              clue: `Inferential hinges (${TAX_BY_ID[cat].greek}) bridge theological ground to practical conclusion. Check whether the verb that follows is an imperative or exhortation.`,
+              i: `On behalf of this hinge: Why does the author ground "${trimExcerpt(c.text, 70)}" in "${phrase}" rather than issuing it as a standalone rule? How would the meaning shift if this logical bridge were removed?`
+            }, {
+              o: `觀察 ${c.id}（第 ${c.verse} 節）中的推論連接詞「${phrase}」：它承接了前文哪項神學事實或論述，又立刻引出什麼具體呼籲或結論？`,
+              clue: `推論轉折詞（${TAX_BY_ID[cat].greek}）常是「陳述句轉向命令句」的關鍵樞紐，留意後面緊接的動詞語氣。`,
+              i: `承接上述觀察：作者為何刻意以「${phrase}」作為這段呼籲的基礎，而不是直接下達獨立的規條？若抽離這個邏輯橋樑，整句的神學重心會如何改變？`
+            });
+          } else if (cat === 'causal') {
+            makePair(cat, linkedIds, c.verse, phrase, c.text, {
+              o: `In ${c.id} (v.${c.verse}), "${phrase}" introduces a causal ground. Which exact claim or command ${prev ? `in ${prev.id} ("${trimExcerpt(prev.text, 55)}")` : 'in this sentence'} is being supported, and what reason is given?`,
+              clue: `Causal connectors (${TAX_BY_ID[cat].greek}) answer "why?" or "on what basis?"—always pair the ground clause with the main assertion it upholds.`,
+              i: `On behalf of this ground: How does the reason stated in ${c.id} reshape our motivation for obeying or believing ${prev ? prev.id : 'the main claim'}? What competing human reasoning does it rule out?`
+            }, {
+              o: `在 ${c.id}（第 ${c.verse} 節）中，「${phrase}」引出原因／根據子句。它直接支撐${prev ? ` ${prev.id}（「${prev.text.slice(0, 32)}…」）的哪項宣告或命令` : '前文的哪個核心陳述'}？它提出了什麼理由？`,
+              clue: `原因連接詞（${TAX_BY_ID[cat].greek}）回答「為什麼／憑什麼」，務必將根據子句與被支撐的主句配對閱讀。`,
+              i: `承接上述觀察：${c.id} 所提供的根據，如何重塑我們信靠或順服${prev ? prev.id : '主句'}的動機？它排除了哪種錯誤的人本思維？`
+            });
+          } else if (cat === 'purpose') {
+            makePair(cat, linkedIds, c.verse, phrase, c.text, {
+              o: `Locate the purpose/result marker "${phrase}" in ${c.id} (v.${c.verse}). What prior action ${prev ? `(${prev.id})` : ''} leads into this clause, and what exact goal or outcome is aimed at?`,
+              clue: `Purpose/result structures (${TAX_BY_ID[cat].greek}) reveal the author's telos (end-goal). Ask: is this the intended aim of the action, its inevitable result, or both?`,
+              i: `On behalf of this goal: Why is "${trimExcerpt(c.text, 72)}" the stated aim rather than mere outward compliance? What does this reveal about God's ultimate intention for the readers?`
+            }, {
+              o: `找出 ${c.id}（第 ${c.verse} 節）的目的／結果標記「${phrase}」：它是緊接在哪一個前導行動${prev ? `（${prev.id}）` : ''}之後？所要達成的具體目標或結果是什麼？`,
+              clue: `目的／結果結構（${TAX_BY_ID[cat].greek}）揭示行動的終極指向（telos）。分辨這是「刻意追求的目標」還是「自然帶出的果效」。`,
+              i: `承接上述觀察：為何經文將「${c.text.slice(0, 38)}…」設為最終目標，而不只是停留在外在行為？這反映出神對讀者最深的心意是什麼？`
+            });
+          } else if (cat === 'contrast') {
+            makePair(cat, linkedIds, c.verse, phrase, c.text, {
+              o: `Examine the contrast introduced by "${phrase}" in ${c.id} (v.${c.verse}). What two realities, actions, or sources are set in opposition ${prev ? `between ${prev.id} and ${c.id}` : 'within this clause'}?`,
+              clue: `Adversative markers (${TAX_BY_ID[cat].greek}) sharpen meaning by exclusion ("not X, but Y"). Compare the exact verbs, voices, and objects on both sides of the contrast.`,
+              i: `On behalf of this antithesis: Why does the author need to negate the first side before affirming the second? What spiritual danger or misconception in the audience does this contrast expose?`
+            }, {
+              o: `檢視 ${c.id}（第 ${c.verse} 節）由「${phrase}」帶出的對比結構：${prev ? `在 ${prev.id} 與 ${c.id} 之間` : '在這句子中'}，哪兩種行動、狀態或來源被鮮明對照？`,
+              clue: `轉折對比詞（${TAX_BY_ID[cat].greek}）透過排除法聚焦真理（「不是 X，乃是 Y」）。比對兩側動詞的語態與受詞差異。`,
+              i: `承接上述觀察：作者為何必須先否定前一面，再肯定後一面？這個強烈對比揭露了讀者群體中哪種潛在的危機或誤解？`
+            });
+          } else if (cat === 'conditional') {
+            makePair(cat, linkedIds, c.verse, phrase, c.text, {
+              o: `Identify the conditional structure opened by "${phrase}" in ${c.id} (v.${c.verse}). What is the stated condition (protasis), and what consequence or command (apodosis) follows${next ? ` in ${next.id}` : ''}?`,
+              clue: `Conditional sentences (${TAX_BY_ID[cat].greek}) test logical dependence. Check whether the condition is assumed true for the sake of argument ("since/if") or genuinely contingent.`,
+              i: `On behalf of this condition: Does "${phrase}" here function as an uncertain hurdle to earn favor, or as a reality already true of believers that demands a matching response?`
+            }, {
+              o: `辨識 ${c.id}（第 ${c.verse} 節）中以「${phrase}」開啟的條件結構：前件條件是什麼？後面${next ? `（${next.id}）` : ''}緊跟著什麼結果或責任（後件）？`,
+              clue: `條件句（${TAX_BY_ID[cat].greek}）建立前提與後果的邏輯依存。分辨這是「既成事實的前提（既然）」還是「待驗證的假設（倘若）」。`,
+              i: `承接上述觀察：這裡的「${phrase}」是在設下賺取恩典的門檻，還是以信徒已有的真實身分為前提，進而呼召相稱的回應？`
+            });
+          } else if (cat === 'imperative') {
+            makePair(cat, linkedIds, c.verse, phrase, c.text, {
+              o: `Spot the imperative/exhortation ("${phrase}") in ${c.id} (v.${c.verse}). Who is commanded, is the verb active or passive (something you do vs. something done to you), and what modifiers specify how it happens?`,
+              clue: `Imperatives (${TAX_BY_ID[cat].greek}) carry direct volitional force. Always check voice (active vs. passive) and surrounding indicative statements that empower the command.`,
+              i: `On behalf of this command: What does the specific grammatical form of "${phrase}" imply about human responsibility versus divine agency in carrying out this call?`
+            }, {
+              o: `觀察 ${c.id}（第 ${c.verse} 節）的命令／勸勉（「${phrase}」）：受命者是誰？動詞是主動還是被動？周圍有哪些修飾語指明實踐的方式？`,
+              clue: `命令／勸勉語氣（${TAX_BY_ID[cat].greek}）表達直接的意志呼召。務必檢查主動／被動語態，並尋找前後賦能的陳述句。`,
+              i: `承接上述觀察：「${phrase}」的語法形式（如主動或被動、現在持續或單次）如何界定神的主權工作與人的責任之間的關係？`
+            });
+          } else if (cat === 'means') {
+            makePair(cat, linkedIds, c.verse, phrase, c.text, {
+              o: `Focus on the prepositional phrase "${phrase}" in ${c.id} (v.${c.verse}). Which verb or noun does it directly modify, and does it specify the instrument/means, the agency, or the spiritual sphere?`,
+              clue: `Prepositions (${TAX_BY_ID[cat].greek}) are the precision joints of biblical theology ("by grace", "through faith", "in Christ", "by the renewing").`,
+              i: `On behalf of this prepositional link: Why did the author specify "${phrase}" as the exact channel or sphere here? What distorted theology arises if we replace or overlook this preposition?`
+            }, {
+              o: `聚焦 ${c.id}（第 ${c.verse} 節）的介詞結構「${phrase}」：它直接修飾哪個動詞或名詞？它標示的是工具途徑、執行媒介，還是屬靈範疇？`,
+              clue: `介詞片語（${TAX_BY_ID[cat].greek}）是聖經神學最精密的關節（如「靠著恩典」、「藉著信」、「在基督裡」）。`,
+              i: `承接上述觀察：作者為何特意指定「${phrase}」作為達成此行動的途徑或範疇？若忽略或替換這個介詞，會導致哪種神學偏差？`
+            });
+          } else if (cat === 'temporal') {
+            makePair(cat, linkedIds, c.verse, phrase, c.text, {
+              o: `Notice the temporal cue "${phrase}" in ${c.id} (v.${c.verse}). How does it order the sequence of events or define the duration of the action in this passage?`,
+              clue: `Temporal markers (${TAX_BY_ID[cat].greek}) map the timeline of God's action—past accomplishment, present reality, or future consummation.`,
+              i: `On behalf of this timeline: Why does the timing signaled by "${phrase}" matter for the audience's perseverance or hope right now?`
+            }, {
+              o: `留意 ${c.id}（第 ${c.verse} 節）的時間標記「${phrase}」：它如何排列事件的先後次序，或界定行動持續的時間範圍？`,
+              clue: `時間標記（${TAX_BY_ID[cat].greek}）勾勒神作為的時間軸——過去已成、現今進行或將來成全。`,
+              i: `承接上述觀察：「${phrase}」所標示的時間點，為何對讀者此刻的忍耐、順服或盼望至關重要？`
+            });
+          } else if (cat === 'modifier') {
+            makePair(cat, linkedIds, c.verse, phrase, c.text, {
+              o: `In ${c.id} (v.${c.verse}), "${phrase}" introduces a subordinate modifier. Which exact noun or main verb ${prev ? `in ${prev.id}` : ''} does it expand or define?`,
+              clue: `Relative clauses and participles (${TAX_BY_ID[cat].greek}) explain *how*, *who*, or *in what manner* the main clause operates.`,
+              i: `On behalf of this expansion: What vital qualification does ${c.id} add to the main statement that we would miss if we read only the main verb?`
+            }, {
+              o: `在 ${c.id}（第 ${c.verse} 節）中，「${phrase}」引出從屬修飾成分：它具體擴展或界定了${prev ? ` ${prev.id} 中的` : ''}哪個名詞或主要動詞？`,
+              clue: `關係子句與分詞（${TAX_BY_ID[cat].greek}）用來補充說明主句的身分、方式或伴隨條件。`,
+              i: `承接上述觀察：${c.id} 為主要宣告加上了什麼關鍵界定？若只讀主句而略過這個修飾子句，我們會遺漏什麼真理？`
+            });
+          }
+        }
+      }
+
+      // B. Macro Indicative-vs-Imperative structural pair (if both exist)
+      const indClauses = clauses.filter(c => c.mood === 'indicative');
+      const impClauses = clauses.filter(c => c.mood === 'imperative');
+      if (indClauses.length > 0 && impClauses.length > 0) {
+        const firstImpIdx = clauses.findIndex(c => c.mood === 'imperative');
+        const firstIndIdx = clauses.findIndex(c => c.mood === 'indicative');
+        const orderNoteEn = firstIndIdx < firstImpIdx
+          ? `Indicative statements (${indClauses.slice(0,2).map(c=>c.id).join(', ')}) appear before the imperative (${impClauses[0].id}).`
+          : `An imperative (${impClauses[0].id}) opens the passage, flanked by indicative truths (${indClauses.slice(0,2).map(c=>c.id).join(', ')}).`;
+        const orderNoteZh = firstIndIdx < firstImpIdx
+          ? `陳述句（${indClauses.slice(0,2).map(c=>c.id).join('、')}）出現在命令句（${impClauses[0].id}）之前。`
+          : `命令句（${impClauses[0].id}）率先出現，並由陳述真理（${indClauses.slice(0,2).map(c=>c.id).join('、')}）作為支撐。`;
+
+        makePair('imperative', [impClauses[0].id, indClauses[0].id], impClauses[0].verse, 'Indicative ↔ Imperative', `${reference} · Macro Mood Architecture`, {
+          o: `Map the macro mood structure of ${reference}: Which clauses state factual realities (Indicatives: ${indClauses.length}) and which issue calls to action (Imperatives: ${impClauses.length})? Note the order in which they appear.`,
+          clue: `${orderNoteEn} Biblical ethics flow from gospel indicatives ("Indicative before Imperative").`,
+          i: `On behalf of this mood balance: How do the indicative truths in this passage supply the power and identity needed to obey its imperatives?`
+        }, {
+          o: `鳥瞰 ${reference} 的宏觀語氣結構：哪些子句宣告既成事實（陳述句：${indClauses.length}），哪些發出行動呼召（命令／勸勉：${impClauses.length}）？注意它們出現的先後順序。`,
+          clue: `${orderNoteZh} 聖經倫理的核心原則是「陳述先於命令」——先有恩典事實，後有回應行動。`,
+          i: `承接上述觀察：本段中的陳述真理如何為命令句提供動力與身分根基，使順服不致淪為重擔？`
+        });
+      }
+
+      // C. Lexical Motif Repetition Pair (if repeated content words exist)
+      if (motifs.length > 0) {
+        const topList = motifs.slice(0, 3).map(m => `"${m.word}" (${m.count}×)`).join(', ');
+        makePair('motif', clauses.map(c => c.id), clauses[0]?.verse || 1, motifs[0].word, topList, {
+          o: `Notice the repeated key terms across ${reference}: ${topList}. In which clauses do these terms recur, and what verbs or modifiers cluster around them?`,
+          clue: `Lexical repetition creates cohesion across verses—it often marks the author's primary theological subject.`,
+          i: `On behalf of this repetition: Why does the author keep returning to "${motifs[0].word}" across multiple clauses? How does each occurrence deepen or progress the central idea?`
+        }, {
+          o: `觀察 ${reference} 中反覆出現的關鍵詞：${topList}。它們分別出現在哪些子句裡？周圍聚集了哪些動詞或形容詞？`,
+          clue: `詞彙重複（Lexical Cohesion）是跨節串聯主題的重要線索，通常直指作者最核心的神學焦點。`,
+          i: `承接上述觀察：作者為何在不同子句中一再回到「${motifs[0].word}」？每一次重複如何推進或深化整段的核心信息？`
+        });
+      }
+
+      // Fallback pair if a very short single-clause verse had zero explicit connectors
+      if (pairs.length === 0 && clauses.length > 0) {
+        const c = clauses[0];
+        makePair('modifier', [c.id], c.verse, 'Subject → Verb → Object', c.text, {
+          o: `Break ${c.id} (v.${c.verse}) into its core grammatical skeleton: Who is the grammatical subject, what is the main verb (tense/voice), and who or what receives the action?`,
+          clue: `Even a single clause without explicit conjunctions carries logical structure through Subject-Verb-Object order and word emphasis.`,
+          i: `On behalf of this sentence structure: What does the relationship between the subject and the main verb reveal about the character or action being highlighted?`
+        }, {
+          o: `拆解 ${c.id}（第 ${c.verse} 節）的核心文法骨架：主詞是誰？主要動詞（時態／語態）是什麼？動作的對象或結果又是什麼？`,
+          clue: `即使沒有顯性連接詞，單一子句仍透過「主詞—動詞—受詞」的順序與重點詞彙傳達嚴密邏輯。`,
+          i: `承接上述觀察：主詞與主要動詞之間的關係，凸顯了什麼核心屬性或行動意義？`
+        });
+      }
+
+      // Deduplicate & cap at 10 highest-signal pairs so study stays focused
+      const deduped = [];
+      const seenKey = new Set();
+      for (const p of pairs) {
+        const k = `${p.cat}:${p.verse}:${p.trigger.toLowerCase()}`;
+        if (!seenKey.has(k)) {
+          seenKey.add(k);
+          deduped.push({ ...p, num: deduped.length + 1, id: `P${deduped.length + 1}` });
+        }
+        if (deduped.length >= 10) break;
+      }
+
+      // Build Application Prompts anchored in the detected structure
+      const hasImp = impClauses.length > 0;
+      const appPrompts = {
+        en: [
+          hasImp
+            ? `Anchor in the Indicative first: Based on the truths observed in ${reference}, what specific reality about God's character or work must you believe before attempting to obey "${trimExcerpt(impClauses[0].text, 64)}"?`
+            : `Gospel Alignment: How do the logical connections you observed in ${reference} challenge an assumption or habit in your daily life this week?`,
+          `Concrete Step: Taking one key O → I insight you wrote above, name one tangible attitude, conversation, or decision you will align with this passage over the next 48 hours.`
+        ],
+        zh: [
+          hasImp
+            ? `先紮根於陳述真理：根據你在 ${reference} 中觀察到的神之作為，在回應「${impClauses[0].text.slice(0, 32)}…」之前，你首先需要重新確信哪一項福音事實？`
+            : `福音校準：你在 ${reference} 中觀察到的字句邏輯，如何挑戰你本週日常生活中的某個慣性假設或優先次序？`,
+          `具體實踐：從你上方寫下的一條 O → I 洞見出發，定下一個未來 48 小時內可執行的具體態度調整、對話或決定。`
+        ]
+      };
+
+      return { pairs: deduped, appPrompts, indicativeCount: indClauses.length, imperativeCount: impClauses.length };
+    }
+
+    // =========================================================================
+    // 6. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'syntaxis_oia_notes_v1';
+
+    function loadSavedNotes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function persistNotes() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    const state = {
+      lang: 'en',
+      bookId: 45,
+      chapter: 12,
+      verseRange: '1-2',
+      translation: 'WEB',
+      sourceMode: 'builtin',
+      sourceLabel: 'Built-in WEB',
+      reference: PRESET_PASSAGES.rom_12_1_2.reference,
+      verses: PRESET_PASSAGES.rom_12_1_2.verses,
+      viewMode: 'phrasing',
+      activeFilter: 'all',
+      selectedClauseId: null,
+      selectedCategory: null,
+      openClues: {},
+      notes: loadSavedNotes(),
+      analysis: null
+    };
+
+    function passageKey() {
+      return `${state.reference}::${state.translation}`;
+    }
+
+    function getNote(cardId, field) {
+      const pk = passageKey();
+      return (state.notes[pk] && state.notes[pk][cardId] && state.notes[pk][cardId][field]) || '';
+    }
+
+    function setNote(cardId, field, value) {
+      const pk = passageKey();
+      if (!state.notes[pk]) state.notes[pk] = {};
+      if (!state.notes[pk][cardId]) state.notes[pk][cardId] = {};
+      state.notes[pk][cardId][field] = value;
+      persistNotes();
+      updateProgressUI();
+    }
+
+    // =========================================================================
+    // 7. LIVE BIBLE VERSE API CALLS (bolls.life + bible-api.com fallback)
+    // =========================================================================
+    function parseVerseRange(rangeStr) {
+      const cleaned = (rangeStr || '1').trim();
+      const parts = cleaned.split('-').map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n > 0);
+      if (parts.length === 0) return { start: 1, end: 1 };
+      if (parts.length === 1) return { start: parts[0], end: parts[0] };
+      return { start: Math.min(parts[0], parts[1]), end: Math.max(parts[0], parts[1]) };
+    }
+
+    function parseQuickReference(input) {
+      const raw = (input || '').trim();
+      const m = raw.match(/^([1-3]?\s*[A-Za-z\u4e00-\u9fff]+(?:\s+of\s+[A-Za-z]+)?)\s+(\d+)(?::(\d+(?:\s*-\s*\d+)?))?$/i);
+      if (!m) return null;
+      const bookQuery = m[1].toLowerCase().replace(/\s+/g, '');
+      const ch = parseInt(m[2], 10);
+      const vRange = (m[3] || '1-5').replace(/\s+/g, '');
+      const found = BIBLE_BOOKS.find(([id, en, zh, aliases]) => {
+        const enNorm = en.toLowerCase().replace(/\s+/g, '');
+        return enNorm === bookQuery || enNorm.startsWith(bookQuery) || zh === m[1].trim() || aliases.includes(bookQuery);
+      });
+      if (!found) return null;
+      return { bookId: found[0], chapter: ch, verseRange: vRange };
+    }
+
+    async function fetchPassageFromAPI(bookId, chapter, verseRange, translation) {
+      const bookEntry = BIBLE_BOOKS.find(b => b[0] === Number(bookId)) || BIBLE_BOOKS[44];
+      const bookNameEn = bookEntry[1];
+      const bookNameZh = bookEntry[2];
+      const { start, end } = parseVerseRange(verseRange);
+      const displayRef = `${state.lang === 'zh' && translation === 'CUV' ? bookNameZh : bookNameEn} ${chapter}:${start === end ? start : `${start}-${end}`}`;
+
+      setApiStatus('loading', state.lang === 'zh' ? '正在連線聖經 API...' : `Fetching ${translation}...`);
+
+      // Primary: bolls.life (supports WEB, BSB, KJV, ESV, CUV)
+      try {
+        const url = `https://bolls.life/get-text/${encodeURIComponent(translation)}/${bookId}/${chapter}/`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const filtered = data
+            .filter(item => item.verse >= start && item.verse <= end)
+            .map(item => ({ verse: item.verse, text: cleanHtmlTags(item.text) }));
+          if (filtered.length > 0) {
+            applyLoadedPassage(displayRef, filtered, 'api', `Live ${translation} · bolls.life`);
+            showToast(state.lang === 'zh' ? `已成功載入 ${displayRef} (${translation})` : `Loaded ${displayRef} (${translation}) via API`);
+            return true;
+          }
+        }
+      } catch (err) {
+        // Fall through to bible-api.com
+      }
+
+      // Secondary fallback: bible-api.com (for English translations)
+      if (translation !== 'CUV') {
+        try {
+          const apiTrans = translation === 'KJV' ? 'kjv' : 'web';
+          const q = encodeURIComponent(`${bookNameEn} ${chapter}:${start}-${end}`);
+          const url = `https://bible-api.com/${q}?translation=${apiTrans}`;
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          if (data && Array.isArray(data.verses) && data.verses.length > 0) {
+            const verses = data.verses.map(v => ({ verse: v.verse, text: cleanHtmlTags(v.text) }));
+            applyLoadedPassage(data.reference || displayRef, verses, 'api', `Live ${apiTrans.toUpperCase()} · bible-api.com`);
+            showToast(state.lang === 'zh' ? `已從備援 API 載入 ${data.reference}` : `Loaded ${data.reference} via bible-api.com`);
+            return true;
+          }
+        } catch (err) {
+          // Fall through to built-in check
+        }
+      }
+
+      // Graceful fallback to built-in preset if matching
+      const presetKey = Object.keys(PRESET_META).find(k => {
+        const pm = PRESET_META[k];
+        return pm.bookId === Number(bookId) && pm.chapter === Number(chapter) && pm.range === `${start}-${end}`;
+      });
+      if (presetKey) {
+        const p = PRESET_PASSAGES[presetKey];
+        applyLoadedPassage(p.reference, p.verses, 'builtin', 'Built-in WEB (Offline Fallback)');
+        showToast('Live API unreachable right now; loaded built-in WEB text instead.', 'warn');
+        return true;
+      }
+
+      setApiStatus('error', state.lang === 'zh' ? 'API 連線失敗' : 'API unavailable');
+      showToast(state.lang === 'zh' ? '無法連線至聖經 API，請改用「貼上經文」或點擊精選經文。' : 'Could not reach the Bible API. Use a preset passage or "Paste Text" mode.', 'err');
+      return false;
+    }
+
+    function applyLoadedPassage(reference, verses, sourceMode, sourceLabel) {
+      state.reference = reference;
+      state.verses = verses;
+      state.sourceMode = sourceMode;
+      state.sourceLabel = sourceLabel;
+      state.selectedClauseId = null;
+      state.selectedCategory = null;
+      state.openClues = {};
+      setApiStatus('ok', sourceLabel);
+      runAnalysisAndRender();
+    }
+
+    function setApiStatus(status, label) {
+      const pill = document.getElementById('apiStatusPill');
+      const dot = pill.querySelector('span');
+      const txt = document.getElementById('apiStatusText');
+      txt.textContent = label;
+      dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+        status === 'loading' ? 'bg-amber-500 animate-pulse' :
+        status === 'error' ? 'bg-rose-600' : 'bg-emerald-600'
+      );
+    }
+
+    // =========================================================================
+    // 8. RENDER ENGINE
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightTriggersInText(text, triggers) {
+      let html = escapeHtml(text);
+      if (!triggers || triggers.length === 0) return html;
+      // Sort longest phrase first to avoid partial nesting
+      const sorted = [...triggers].sort((a, b) => b.phrase.length - a.phrase.length);
+      for (const tr of sorted) {
+        const tax = TAX_BY_ID[tr.cat];
+        if (!tax || !tr.phrase) continue;
+        const escapedPhrase = tr.phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]");
+        const re = isChineseText(tr.phrase)
+          ? new RegExp(`(${escapedPhrase})`)
+          : new RegExp(`\\b(${escapedPhrase})\\b`, 'i');
+        html = html.replace(re, `<mark class="hl-mark ${tax.css}" data-hl-cat="${tr.cat}">$1</mark>`);
+      }
+      return html;
+    }
+
+    function runAnalysisAndRender() {
+      const clauses = segmentClauses(state.verses);
+      const motifs = extractMotifs(state.verses);
+      const oia = generateOIAPairs(clauses, motifs, state.reference);
+      state.analysis = { clauses, motifs, ...oia };
+      renderAll();
+    }
+
+    function renderAll() {
+      applyI18n();
+      renderPassageHeader();
+      renderTelemetry();
+      renderScriptureCanvas();
+      renderMotifs();
+      renderLogicalFlow();
+      renderOIACards();
+      renderApplication();
+      updateProgressUI();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyI18n() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('langBadge').textContent = state.lang === 'en' ? 'EN / 繁' : '繁 / EN';
+    }
+
+    function renderPassageHeader() {
+      document.getElementById('passageTitle').textContent = state.reference;
+      const vCount = state.verses.length;
+      const vWord = state.lang === 'zh' ? `${vCount} 節經文` : `${vCount} verse${vCount === 1 ? '' : 's'}`;
+      document.getElementById('passageSubtitle').textContent = `${state.sourceLabel} · ${vWord}`;
+
+      const btnP = document.getElementById('btnViewPhrasing');
+      const btnI = document.getElementById('btnViewInline');
+      if (state.viewMode === 'phrasing') {
+        btnP.className = 'px-2.5 py-1 rounded bg-zinc-900 text-white transition-colors';
+        btnI.className = 'px-2.5 py-1 rounded text-muted hover:text-ink transition-colors';
+      } else {
+        btnI.className = 'px-2.5 py-1 rounded bg-zinc-900 text-white transition-colors';
+        btnP.className = 'px-2.5 py-1 rounded text-muted hover:text-ink transition-colors';
+      }
+    }
+
+    function renderTelemetry() {
+      const a = state.analysis;
+      const dict = I18N[state.lang];
+      const hingeCount = a.clauses.reduce((acc, c) => acc + c.triggers.length, 0);
+      const strip = document.getElementById('telemetryStrip');
+      strip.innerHTML = `
+        <span class="px-2 py-0.5 rounded border border-hairline bg-paper font-mono text-ink"><strong>${a.clauses.length}</strong> ${dict.clausesStat}</span>
+        <span class="px-2 py-0.5 rounded border border-amber-200 bg-amber-50 font-mono text-amber-900"><strong>${hingeCount}</strong> ${dict.hingesStat}</span>
+        <span class="px-2 py-0.5 rounded border border-orange-200 bg-orange-50 font-mono text-accentDark"><strong>${a.imperativeCount}</strong> ${dict.impStat}</span>
+        <span class="px-2 py-0.5 rounded border border-zinc-200 bg-zinc-50 font-mono text-zinc-700"><strong>${a.indicativeCount}</strong> ${dict.indStat}</span>
+      `;
+    }
+
+    function renderScriptureCanvas() {
+      const container = document.getElementById('scriptureCanvas');
+      const a = state.analysis;
+
+      if (state.viewMode === 'inline') {
+        // Grouped by verse with inline highlights
+        const byVerse = {};
+        for (const c of a.clauses) {
+          if (!byVerse[c.verse]) byVerse[c.verse] = [];
+          byVerse[c.verse].push(c);
+        }
+        container.innerHTML = Object.entries(byVerse).map(([vNum, vClauses]) => {
+          const inner = vClauses.map(c => {
+            const activeCls = state.selectedClauseId === c.id ? 'bg-accentSoft rounded px-1' : '';
+            return `<span data-clause-click="${c.id}" class="cursor-pointer hover:bg-amber-50/70 transition-colors ${activeCls}">${highlightTriggersInText(c.text, c.triggers)}</span>`;
+          }).join(' ');
+          return `
+            <p class="scripture-text text-xl leading-relaxed text-ink">
+              <sup class="font-mono text-[11px] font-semibold text-accent mr-1.5 select-none">${vNum}</sup>${inner}
+            </p>
+          `;
+        }).join('');
+        return;
+      }
+
+      // Indented Mechanical Clause Tree
+      container.innerHTML = a.clauses.map(c => {
+        const indentPx = c.depth * 18;
+        const isActive = state.selectedClauseId === c.id;
+        const badges = c.tags.map(tid => {
+          const t = TAX_BY_ID[tid];
+          if (!t) return '';
+          return `<span data-cat-click="${tid}" class="cursor-pointer inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono border ${t.css}">${state.lang === 'zh' ? t.zh : t.en}</span>`;
+        }).join('');
+
+        return `
+          <div data-clause-click="${c.id}" style="margin-left: ${indentPx}px"
+               class="clause-row cursor-pointer rounded-lg border p-2.5 ${isActive ? 'clause-row-active' : 'border-hairline bg-paper/50 hover:border-zinc-300 hover:bg-white'}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono text-[11px] font-semibold text-accent">${c.id}</span>
+                <span class="font-mono text-[10px] text-muted">v.${c.verse}</span>
+                ${c.depth > 0 ? `<span class="text-[10px] font-mono text-zinc-400">↳ L${c.depth}</span>` : `<span class="text-[10px] font-mono text-zinc-500">MAIN</span>`}
+                ${badges}
+              </div>
+            </div>
+            <p class="scripture-text text-lg leading-snug text-ink">${highlightTriggersInText(c.text, c.triggers)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMotifs() {
+      const bar = document.getElementById('motifBar');
+      const dict = I18N[state.lang];
+      const motifs = state.analysis.motifs;
+      if (!motifs.length) {
+        bar.innerHTML = `<span class="text-[11px] text-muted">${dict.noMotifs}</span>`;
+        return;
+      }
+      bar.innerHTML = `<span class="text-[11px] font-mono text-muted mr-1">${dict.motifsLabel}</span>` +
+        motifs.map(m => `
+          <button type="button" data-cat-click="motif" class="px-2 py-0.5 rounded-full text-[11px] font-mono border cat-motif hover:brightness-95 transition">
+            ${escapeHtml(m.word)} <span class="opacity-70">×${m.count}</span>
+          </button>
+        `).join('');
+    }
+
+    function renderLogicalFlow() {
+      const el = document.getElementById('logicalFlowMap');
+      const clauses = state.analysis.clauses;
+      el.innerHTML = clauses.map((c, idx) => {
+        const t = c.primaryCat ? TAX_BY_ID[c.primaryCat] : null;
+        const badge = t
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono border ${t.css}">${state.lang === 'zh' ? t.zh : t.en}</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono border border-hairline bg-paper text-muted">${c.mood === 'imperative' ? 'Imperative' : 'Statement'}</span>`;
+        const arrow = idx > 0 ? `<span class="text-zinc-300 font-mono mr-1">↓</span>` : `<span class="text-accent font-mono mr-1">●</span>`;
+        const active = state.selectedClauseId === c.id ? 'bg-accentSoft border-accent/40' : 'border-transparent hover:bg-paper';
+        return `
+          <div data-clause-click="${c.id}" class="cursor-pointer flex items-center gap-2 px-2 py-1 rounded border ${active} transition-colors">
+            ${arrow}
+            <span class="font-mono text-[11px] font-semibold text-ink w-7 shrink-0">${c.id}</span>
+            ${badge}
+            <span class="text-muted truncate flex-1">${escapeHtml(c.text)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOIACards() {
+      const container = document.getElementById('oiaCardsContainer');
+      const dict = I18N[state.lang];
+      const banner = document.getElementById('activeFilterBanner');
+      const clearBtn = document.getElementById('btnClearSelection');
+
+      // Update tab button styles
+      document.querySelectorAll('.oia-tab').forEach(btn => {
+        const step = btn.getAttribute('data-step');
+        if (step === state.activeFilter) {
+          btn.className = 'oia-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-zinc-900 text-white transition-colors';
+        } else {
+          btn.className = 'oia-tab px-3 py-1.5 rounded-md text-xs font-medium border border-hairline bg-paper text-muted hover:text-ink transition-colors';
+        }
+      });
+
+      if (state.activeFilter === 'A') {
+        container.innerHTML = '';
+        banner.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      let pairs = state.analysis.pairs;
+      if (state.selectedClauseId) {
+        pairs = pairs.filter(p => p.clauseIds.includes(state.selectedClauseId));
+        banner.classList.remove('hidden');
+        document.getElementById('activeFilterText').textContent = `${dict.filterClauseMsg}: ${state.selectedClauseId}`;
+        clearBtn.classList.remove('hidden');
+      } else if (state.selectedCategory) {
+        const tax = TAX_BY_ID[state.selectedCategory];
+        pairs = pairs.filter(p => p.cat === state.selectedCategory);
+        banner.classList.remove('hidden');
+        document.getElementById('activeFilterText').textContent = `${dict.filterCatMsg}: ${tax ? (state.lang === 'zh' ? tax.zh : tax.en) : state.selectedCategory}`;
+        clearBtn.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+      }
+
+      if (pairs.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-hairline rounded-xl p-6 text-center text-xs text-muted">${dict.emptyFilter}</div>`;
+        return;
+      }
+
+      const showO = state.activeFilter === 'all' || state.activeFilter === 'O';
+      const showI = state.activeFilter === 'all' || state.activeFilter === 'I';
+
+      container.innerHTML = pairs.map(p => {
+        const tax = TAX_BY_ID[p.cat] || LOGIC_TAXONOMY[0];
+        const copy = p[state.lang];
+        const clueOpen = Boolean(state.openClues[p.id]);
+        const oVal = getNote(p.id, 'o');
+        const iVal = getNote(p.id, 'i');
+
+        return `
+          <article class="bg-white border border-hairline rounded-xl overflow-hidden shadow-sm">
+            <!-- Card Header -->
+            <div class="px-4 py-3 border-b border-hairline bg-paper/70 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-xs font-bold text-ink">#${p.num}</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono border ${tax.css}">${state.lang === 'zh' ? tax.zh : tax.en} · ${tax.greek}</span>
+                <span class="text-[11px] font-mono text-muted">${p.clauseIds.join(' → ')} (v.${p.verse})</span>
+              </div>
+              <button type="button" data-clue-toggle="${p.id}" class="text-[11px] font-medium text-accent hover:underline inline-flex items-center gap-1">
+                <i data-lucide="lightbulb" class="w-3 h-3"></i>
+                <span>${clueOpen ? dict.clueHide : dict.clueShow}</span>
+              </button>
+            </div>
+
+            <!-- Excerpt Strip -->
+            <div class="px-4 py-2 bg-zinc-50/70 border-b border-hairline text-xs text-muted flex items-baseline gap-2">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 shrink-0">TEXT</span>
+              <span class="scripture-text text-base text-ink leading-snug">“${escapeHtml(p.excerpt)}”</span>
+            </div>
+
+            <!-- Collapsible Grammatical Clue -->
+            ${clueOpen ? `
+              <div class="px-4 py-2.5 bg-accentSoft/70 border-b border-accent/20 text-xs text-accentDark leading-relaxed">
+                <strong>${state.lang === 'zh' ? '文法結構提示：' : 'Grammatical Clue: '}</strong>${escapeHtml(copy.clue)}
+              </div>
+            ` : ''}
+
+            <div class="p-4 space-y-4">
+              ${showO ? `
+                <div class="space-y-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-zinc-900 text-white font-mono text-[11px] font-bold inline-flex items-center justify-center shrink-0">O</span>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-muted font-semibold">${dict.obsLabel}</span>
+                  </div>
+                  <p class="text-sm font-medium text-ink leading-relaxed pl-7">${escapeHtml(copy.o)}</p>
+                  <div class="pl-7">
+                    <textarea data-note-card="${p.id}" data-note-field="o" rows="2" placeholder="${escapeHtml(dict.obsPlaceholder)}"
+                      class="w-full p-2.5 rounded-lg border border-hairline bg-paper/60 text-xs text-ink placeholder:text-zinc-400 focus:bg-white transition-colors">${escapeHtml(oVal)}</textarea>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${showO && showI ? `<div class="border-t border-dashed border-hairline ml-7"></div>` : ''}
+
+              ${showI ? `
+                <div class="space-y-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-accent text-white font-mono text-[11px] font-bold inline-flex items-center justify-center shrink-0">I</span>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-accent font-semibold">${dict.intLabel}</span>
+                  </div>
+                  <p class="text-sm font-medium text-ink leading-relaxed pl-7">${escapeHtml(copy.i)}</p>
+                  <div class="pl-7">
+                    <textarea data-note-card="${p.id}" data-note-field="i" rows="2" placeholder="${escapeHtml(dict.intPlaceholder)}"
+                      class="w-full p-2.5 rounded-lg border border-hairline bg-paper/60 text-xs text-ink placeholder:text-zinc-400 focus:bg-white transition-colors">${escapeHtml(iVal)}</textarea>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderApplication() {
+      const container = document.getElementById('applicationContainer');
+      const dict = I18N[state.lang];
+      if (state.activeFilter === 'O' || state.activeFilter === 'I') {
+        container.innerHTML = '';
+        return;
+      }
+      const prompts = state.analysis.appPrompts[state.lang];
+      const aVal = getNote('APP', 'a');
+
+      container.innerHTML = `
+        <article class="bg-white border-2 border-accent/30 rounded-xl overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-accent/20 bg-accentSoft/60">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-accentDark text-white font-mono text-[11px] font-bold inline-flex items-center justify-center shrink-0">A</span>
+              <h3 class="text-sm font-semibold text-accentDark">${dict.appTitle}</h3>
+            </div>
+            <p class="text-xs text-muted mt-1 pl-7">${dict.appSub}</p>
+          </div>
+          <div class="p-4 space-y-3 pl-11">
+            <ul class="space-y-2 text-sm text-ink list-disc pl-4">
+              ${prompts.map(pr => `<li class="leading-relaxed">${escapeHtml(pr)}</li>`).join('')}
+            </ul>
+            <textarea data-note-card="APP" data-note-field="a" rows="3" placeholder="${escapeHtml(dict.appPlaceholder)}"
+              class="w-full p-2.5 rounded-lg border border-hairline bg-paper/60 text-xs text-ink placeholder:text-zinc-400 focus:bg-white transition-colors">${escapeHtml(aVal)}</textarea>
+          </div>
+        </article>
+      `;
+    }
+
+    function updateProgressUI() {
+      const pairs = state.analysis ? state.analysis.pairs : [];
+      const total = pairs.length * 2 + 1;
+      let filled = 0;
+      for (const p of pairs) {
+        if (getNote(p.id, 'o').trim()) filled++;
+        if (getNote(p.id, 'i').trim()) filled++;
+      }
+      if (getNote('APP', 'a').trim()) filled++;
+      const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+      document.getElementById('progressCount').textContent = `${filled}/${total}`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function renderTaxonomyModal() {
+      const body = document.getElementById('taxonomyModalBody');
+      body.innerHTML = LOGIC_TAXONOMY.map(t => `
+        <div class="p-3 rounded-lg border border-hairline bg-paper/50 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded font-mono text-[11px] border ${t.css}">${state.lang === 'zh' ? t.zh : t.en}</span>
+            <span class="font-mono text-[11px] text-muted">${t.greek}</span>
+          </div>
+          <p class="text-muted leading-relaxed pt-1">${state.lang === 'zh' ? t.descZh : t.descEn}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. MARKDOWN EXPORT & TOASTS
+    // =========================================================================
+    function exportMarkdown() {
+      const a = state.analysis;
+      const lines = [
+        `# OIA Bible Study Sheet: ${state.reference} (${state.translation})`,
+        ``,
+        `## Scripture & Mechanical Phrasing`,
+        ...a.clauses.map(c => `${'  '.repeat(c.depth)}- **${c.id}** (v.${c.verse}) ${c.tags.length ? `[${c.tags.join(', ')}] ` : ''}${c.text}`),
+        ``,
+        `## Observation (O) & Interpretation (I) Pairs`,
+        ``
+      ];
+      for (const p of a.pairs) {
+        const copy = p[state.lang];
+        const oAns = getNote(p.id, 'o').trim() || '_Not yet answered_';
+        const iAns = getNote(p.id, 'i').trim() || '_Not yet answered_';
+        lines.push(`### #${p.num} · ${TAX_BY_ID[p.cat]?.en || p.cat} (${p.clauseIds.join(' -> ')}, v.${p.verse})`);
+        lines.push(`> "${p.excerpt}"`);
+        lines.push(`- **O:** ${copy.o}`);
+        lines.push(`  - *My Observation:* ${oAns}`);
+        lines.push(`- **I:** ${copy.i}`);
+        lines.push(`  - *My Interpretation:* ${iAns}`);
+        lines.push(``);
+      }
+      lines.push(`## Application (A)`);
+      for (const pr of a.appPrompts[state.lang]) {
+        lines.push(`- ${pr}`);
+      }
+      lines.push(`\n**My Application Commitment:**\n${getNote('APP', 'a').trim() || '_Not yet written_'}\n`);
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const aEl = document.createElement('a');
+      aEl.href = url;
+      aEl.download = `OIA_${state.reference.replace(/[^a-zA-Z0-9]+/g, '_')}.md`;
+      document.body.appendChild(aEl);
+      aEl.click();
+      document.body.removeChild(aEl);
+      URL.revokeObjectURL(url);
+      showToast(state.lang === 'zh' ? '已匯出 Markdown OIA 研經單' : 'Exported OIA Markdown study sheet');
+    }
+
+    function showToast(msg, type = 'ok') {
+      const wrap = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'err' ? 'bg-rose-900 text-white' : type === 'warn' ? 'bg-amber-800 text-white' : 'bg-zinc-900 text-white';
+      el.className = `toast-enter pointer-events-auto px-3.5 py-2 rounded-lg shadow-lg text-xs font-medium ${colors}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3400);
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION & EVENT BINDINGS
+    // =========================================================================
+    function populateBookSelector() {
+      const sel = document.getElementById('selBook');
+      sel.innerHTML = BIBLE_BOOKS.map(([id, en, zh]) =>
+        `<option value="${id}" ${id === state.bookId ? 'selected' : ''}>${en} · ${zh}</option>`
+      ).join('');
+    }
+
+    function bindEvents() {
+      document.getElementById('btnFetchPassage').addEventListener('click', () => {
+        state.bookId = Number(document.getElementById('selBook').value);
+        state.chapter = Math.max(1, Number(document.getElementById('inpChapter').value) || 1);
+        state.verseRange = document.getElementById('inpVerses').value.trim() || '1-3';
+        state.translation = document.getElementById('selTranslation').value;
+        fetchPassageFromAPI(state.bookId, state.chapter, state.verseRange, state.translation);
+      });
+
+      const handleQuick = () => {
+        const val = document.getElementById('quickRefInput').value;
+        const parsed = parseQuickReference(val);
+        if (!parsed) {
+          showToast(state.lang === 'zh' ? '請輸入格式如 Romans 8:1-4 或 Eph 2:8-10' : 'Try a reference like "Romans 8:1-4" or "Eph 2:8-10"', 'warn');
+          return;
+        }
+        state.bookId = parsed.bookId;
+        state.chapter = parsed.chapter;
+        state.verseRange = parsed.verseRange;
+        state.translation = document.getElementById('selTranslation').value;
+        document.getElementById('selBook').value = String(parsed.bookId);
+        document.getElementById('inpChapter').value = String(parsed.chapter);
+        document.getElementById('inpVerses').value = parsed.verseRange;
+        fetchPassageFromAPI(state.bookId, state.chapter, state.verseRange, state.translation);
+      };
+
+      document.getElementById('btnQuickFetch').addEventListener('click', handleQuick);
+      document.getElementById('quickRefInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') handleQuick();
+      });
+
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-preset');
+          const pm = PRESET_META[key];
+          const trans = document.getElementById('selTranslation').value;
+          if (pm) {
+            state.bookId = pm.bookId;
+            state.chapter = pm.chapter;
+            state.verseRange = pm.range;
+            state.translation = trans;
+            document.getElementById('selBook').value = String(pm.bookId);
+            document.getElementById('inpChapter').value = String(pm.chapter);
+            document.getElementById('inpVerses').value = pm.range;
+          }
+          if (trans === 'WEB' && PRESET_PASSAGES[key]) {
+            const p = PRESET_PASSAGES[key];
+            applyLoadedPassage(p.reference, p.verses, 'builtin', 'Built-in WEB');
+            showToast(`Loaded ${p.reference} (WEB)`);
+          } else if (pm) {
+            fetchPassageFromAPI(pm.bookId, pm.chapter, pm.range, trans);
+          }
+        });
+      });
+
+      document.getElementById('btnToggleCustom').addEventListener('click', () => {
+        document.getElementById('customPanel').classList.toggle('hidden');
+      });
+
+      document.getElementById('btnAnalyzeCustom').addEventListener('click', () => {
+        const text = document.getElementById('customTextArea').value.trim();
+        const ref = document.getElementById('customRefInput').value.trim() || 'Custom Passage';
+        if (!text) {
+          showToast(state.lang === 'zh' ? '請先貼上經文內容' : 'Please paste a passage first.', 'warn');
+          return;
+        }
+        const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+        const verses = lines.map((l, idx) => {
+          const m = l.match(/^(\d+)\s+(.+)$/);
+          return m ? { verse: parseInt(m[1], 10), text: m[2] } : { verse: idx + 1, text: l };
+        });
+        applyLoadedPassage(ref, verses, 'custom', 'Custom Input');
+        document.getElementById('customPanel').classList.add('hidden');
+        showToast(`Analyzed "${ref}"`);
+      });
+
+      document.getElementById('btnViewPhrasing').addEventListener('click', () => {
+        state.viewMode = 'phrasing';
+        renderPassageHeader();
+        renderScriptureCanvas();
+      });
+
+      document.getElementById('btnViewInline').addEventListener('click', () => {
+        state.viewMode = 'inline';
+        renderPassageHeader();
+        renderScriptureCanvas();
+      });
+
+      document.querySelectorAll('.oia-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeFilter = btn.getAttribute('data-step');
+          renderOIACards();
+          renderApplication();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+
+      document.getElementById('btnClearSelection').addEventListener('click', () => {
+        state.selectedClauseId = null;
+        state.selectedCategory = null;
+        renderScriptureCanvas();
+        renderLogicalFlow();
+        renderOIACards();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      // Delegated clicks for clauses, category badges, clues, and notes
+      document.addEventListener('click', e => {
+        const catEl = e.target.closest('[data-cat-click], [data-hl-cat]');
+        if (catEl) {
+          e.stopPropagation();
+          const cat = catEl.getAttribute('data-cat-click') || catEl.getAttribute('data-hl-cat');
+          state.selectedCategory = state.selectedCategory === cat ? null : cat;
+          state.selectedClauseId = null;
+          if (state.activeFilter === 'A') state.activeFilter = 'all';
+          renderScriptureCanvas();
+          renderLogicalFlow();
+          renderOIACards();
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        const clauseEl = e.target.closest('[data-clause-click]');
+        if (clauseEl) {
+          const cid = clauseEl.getAttribute('data-clause-click');
+          state.selectedClauseId = state.selectedClauseId === cid ? null : cid;
+          state.selectedCategory = null;
+          if (state.activeFilter === 'A') state.activeFilter = 'all';
+          renderScriptureCanvas();
+          renderLogicalFlow();
+          renderOIACards();
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        const clueBtn = e.target.closest('[data-clue-toggle]');
+        if (clueBtn) {
+          const pid = clueBtn.getAttribute('data-clue-toggle');
+          state.openClues[pid] = !state.openClues[pid];
+          renderOIACards();
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+
+      document.addEventListener('input', e => {
+        const ta = e.target.closest('[data-note-card]');
+        if (ta) {
+          setNote(ta.getAttribute('data-note-card'), ta.getAttribute('data-note-field'), ta.value);
+        }
+      });
+
+      document.getElementById('btnToggleLang').addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'zh' : 'en';
+        renderAll();
+        renderTaxonomyModal();
+      });
+
+      document.getElementById('btnOpenTaxonomy').addEventListener('click', () => {
+        renderTaxonomyModal();
+        document.getElementById('modalTaxonomy').classList.remove('hidden');
+      });
+
+      document.getElementById('btnCloseTaxonomy').addEventListener('click', () => {
+        document.getElementById('modalTaxonomy').classList.add('hidden');
+      });
+
+      document.getElementById('modalTaxonomy').addEventListener('click', e => {
+        if (e.target.id === 'modalTaxonomy') {
+          document.getElementById('modalTaxonomy').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btnExportMd').addEventListener('click', exportMarkdown);
+    }
+
+    // Boot
+    populateBookSelector();
+    bindEvents();
+    runAnalysisAndRender();
+  </script>
+</body>
+</html>
